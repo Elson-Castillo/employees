@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * @author ISC Elson Jair Castillo R.
  * @implNote Tipo de clase: punto de entrada de la aplicación.
  */
+//Validar tiempo pipeline
 @SpringBootApplication
 public class EmployeesApplication {
 

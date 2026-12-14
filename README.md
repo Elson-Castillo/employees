@@ -1,56 +1,56 @@
-# Employees API
+# API de empleados
 
-A Java 21 and Spring Boot REST API for employee management. Employee data is stored in an embedded H2 database.
+Una API REST desarrollada con Java 21 y Spring Boot para administrar empleados. Los datos de los empleados se almacenan en una base de datos H2 integrada.
 
-## Run
+## Ejecución
 
-If `EMPLOYEES_API_TOKEN` is not set, the application generates a temporary token at startup and prints it in the Spring Boot console. That token is valid only for the current run.
+Si no se establece `EMPLOYEES_API_TOKEN`, la aplicación genera un token temporal al iniciarse y lo muestra en la consola de Spring Boot. Ese token solo es válido durante la ejecución actual.
 
-To keep a token stable across restarts, set it in PowerShell before starting the application:
+Para conservar el mismo token después de reiniciar la aplicación, establécelo en PowerShell antes de iniciarla:
 
 ```powershell
 $env:EMPLOYEES_API_TOKEN = [guid]::NewGuid().ToString("N")
 .\mvnw.cmd spring-boot:run
 ```
 
-Keep the configured token available for API requests.
+Ten a mano el token configurado para realizar solicitudes a la API.
 
-The database is in memory and is recreated when the application stops. Run tests with:
+La base de datos está en memoria y se vuelve a crear cuando se detiene la aplicación. Ejecuta las pruebas con:
 
 ```shell
 .\mvnw.cmd test
 ```
 
-## Jenkins pipeline and local run
+## Pipeline de Jenkins y ejecución local
 
-The `Jenkinsfile` runs `mvnw clean verify` and archives the executable JAR. In Jenkins, create a **Pipeline** job, choose **Pipeline script from SCM**, configure the GitHub repository and branch, and set **Script Path** to `Jenkinsfile`. The Jenkins agent must have Java 21 available.
+El `Jenkinsfile` ejecuta `mvnw clean verify` y archiva el archivo JAR ejecutable. En Jenkins, crea un trabajo de tipo **Pipeline**, selecciona **Pipeline script from SCM**, configura el repositorio y la rama de GitHub, y establece **Script Path** en `Jenkinsfile`. El agente de Jenkins debe tener Java 21 disponible.
 
-After a successful build, download the JAR from the build's **Artifacts** section. For a local run, copy it to a folder such as `C:\apps\empleados`, open PowerShell there, and run:
+Cuando la compilación termine correctamente, descarga el JAR desde la sección **Artifacts** de la compilación. Para ejecutarlo localmente, cópialo a una carpeta como `C:\apps\empleados`, abre PowerShell en esa ubicación y ejecuta:
 
 ```powershell
 java -jar .\empleados-0.0.1-SNAPSHOT.jar
 ```
 
-The API is then available at `http://localhost:8080`. If `EMPLOYEES_API_TOKEN` is not set, copy the temporary token printed in the Spring Boot console and use it as the Bearer token in Postman. H2 is in-memory, so its data is lost when the process stops.
+La API estará disponible en `http://localhost:8080`. Si no se estableció `EMPLOYEES_API_TOKEN`, copia el token temporal que aparece en la consola de Spring Boot y úsalo como ****** en Postman. H2 está en memoria, por lo que sus datos se pierden cuando se detiene el proceso.
 
-## API
+## Uso de la API
 
-All endpoints are rooted at `/employees`. Create accepts a single employee object or an array of employee objects. If `active` is omitted on creation, it defaults to `true`. `dateOfBirth` uses `dd-MM-yyyy`.
+Todos los endpoints comienzan con `/employees`. La creación acepta un objeto de empleado o un arreglo de objetos de empleado. Si se omite `active` al crear un empleado, su valor predeterminado es `true`. `dateOfBirth` usa el formato `dd-MM-yyyy`.
 
-All `/employees` endpoints require the header `Authorization: Bearer <your-token>`. The token is read from `EMPLOYEES_API_TOKEN` or generated temporarily when that variable is absent; it is not stored in source control. Swagger UI provides an **Authorize** control for the same Bearer token. H2 Console, OpenAPI documentation, and the health endpoint remain accessible without this API token for local development. For production, configure a securely managed `EMPLOYEES_API_TOKEN` rather than logging a generated token.
+Todos los endpoints de `/employees` requieren el encabezado `Authorization: ******`. El token se obtiene de `EMPLOYEES_API_TOKEN` o se genera temporalmente si esa variable no está definida; no se almacena en el control de versiones. Swagger UI ofrece un control **Authorize** para introducir el mismo token. La consola de H2, la documentación OpenAPI y el endpoint de estado de salud siguen siendo accesibles sin este token de API durante el desarrollo local. En producción, configura `EMPLOYEES_API_TOKEN` mediante un mecanismo seguro en lugar de registrar un token generado.
 
-| Method | Path | Description |
+| Método | Ruta | Descripción |
 |---|---|---|
-| GET | `/employees` | List employees |
-| GET | `/employees/{id}` | Get an employee |
-| POST | `/employees` | Create one or more employees |
-| PUT | `/employees/{id}` | Update the provided employee fields |
-| DELETE | `/employees/{id}` | Delete an employee |
-| GET | `/employees/search?name={name}` | Case-insensitive partial match across name fields |
+| GET | `/employees` | Listar empleados |
+| GET | `/employees/{id}` | Obtener un empleado |
+| POST | `/employees` | Crear uno o más empleados |
+| PUT | `/employees/{id}` | Actualizar los campos proporcionados del empleado |
+| DELETE | `/employees/{id}` | Eliminar un empleado |
+| GET | `/employees/search?name={name}` | Buscar coincidencias parciales en los campos de nombre, sin distinguir entre mayúsculas y minúsculas |
 
-Interactive API documentation is available at `/swagger-ui.html`; the OpenAPI document is at `/v3/api-docs`. The health check is exposed at `/actuator/health`.
+La documentación interactiva de la API está disponible en `/swagger-ui.html`; el documento OpenAPI está en `/v3/api-docs`. La comprobación de estado está disponible en `/actuator/health`.
 
-### Example request
+### Ejemplo de solicitud
 
 ```json
 {
@@ -65,4 +65,4 @@ Interactive API documentation is available at `/swagger-ui.html`; the OpenAPI do
 }
 ```
 
-The API returns validation errors as JSON with a `fieldErrors` array. Employee data contains personal information; configure authentication, authorization, TLS, and a production database before exposing the service outside a trusted local environment.
+La API devuelve los errores de validación en formato JSON mediante un arreglo `fieldErrors`. Los datos de los empleados contienen información personal; configura autenticación, autorización, TLS y una base de datos de producción antes de exponer el servicio fuera de un entorno local confiable.

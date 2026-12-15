@@ -19,7 +19,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
      */
     List<Employee> findAllByOrderByIdAsc();
 
-    /**
+    /*
      * Busca coincidencias parciales, ignorando mayúsculas, en los campos de nombre y apellidos.
      *
      * @param firstName        texto a buscar en el primer nombre

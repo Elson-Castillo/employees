@@ -158,6 +158,12 @@ class EmployeesApplicationTests {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void requiresCsrfTokenForStateChangingNonApiRequests() throws Exception {
+        mockMvc.perform(post("/non-api"))
+                .andExpect(status().isForbidden());
+    }
+
     private static MockHttpServletRequestBuilder withBearerToken(
             MockHttpServletRequestBuilder request) {
         return request.header("Authorization", "Bearer " + TEST_API_TOKEN);

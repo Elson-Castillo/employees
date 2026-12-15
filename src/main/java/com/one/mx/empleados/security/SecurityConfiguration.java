@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -34,6 +35,7 @@ public class SecurityConfiguration {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SecurityConfiguration.class);
     private static final int TOKEN_BYTE_LENGTH = 32;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     private final String apiToken;
 
@@ -58,13 +60,13 @@ public class SecurityConfiguration {
      *
      * @param http configuración HTTP de Spring Security
      * @return cadena de filtros de seguridad
-     * @throws Exception si ocurre un error al configurar la seguridad HTTP
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
-                .headers(headers -> headers.frameOptions(frameOptions -> frameOptions.sameOrigin()))
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) {
+        http
+                .csrf(csrf -> csrf.ignoringRequestMatchers(
+                        "/employees", "/employees/**", "/h2-console/**"))
+                .headers(headers -> headers.frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -76,13 +78,17 @@ public class SecurityConfiguration {
                         UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
-                .logout(AbstractHttpConfigurer::disable)
-                .build();
+                .logout(AbstractHttpConfigurer::disable);
+        try {
+            return http.build();
+        } catch (Exception exception) {
+            throw new IllegalStateException("No se pudo configurar la seguridad HTTP", exception);
+        }
     }
 
     private static String generateApiToken() {
         byte[] tokenBytes = new byte[TOKEN_BYTE_LENGTH];
-        new SecureRandom().nextBytes(tokenBytes);
+        SECURE_RANDOM.nextBytes(tokenBytes);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(tokenBytes);
     }
 }
